@@ -33,8 +33,9 @@ function UserList() {
 
   const deleteUser = (userId) => {
     const userIndex = users.findIndex(user => user.id === userId)
-    users.splice(userIndex, 1)
-    setUsers(users)
+    const newUsers = [...users]
+    newUsers.splice(userIndex, 1)
+    setUsers(newUsers)
   }
 
   const handleSearch = (e) => {
@@ -87,7 +88,9 @@ function UserList() {
             </div>
             <button 
               className="button" 
-              onClick={() => deleteUser(user.id)}
+              onClick={() => {
+                deleteUser(user.id)
+              }}
               style={{ background: '#dc3545' }}
             >
               Delete
@@ -95,6 +98,13 @@ function UserList() {
           </li>
         ))}
       </ul>
+
+      {filteredUsers.length === 0 && (
+        <div style={{ textAlign: 'center', color: '#666', padding: '20px' }}>
+          No users to show
+        </div>
+      )}
+
     </div>
   )
 }

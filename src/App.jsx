@@ -28,17 +28,15 @@ function App() {
     <div className={`container ${theme}`}>
 
       <header>
-        <h1>React Debug Test</h1>
-        <div>
-          <button 
-            className="button" 
-            onClick={handleThemeToggle}
-          >
+          <h1 style={{ fontSize: '65px',textAlign:'center' }}>React Debug Test</h1>
+
+        <nav style={{ margin: '20px 0', textAlign:'center' }}>
+            <button 
+              className="button" 
+              onClick={handleThemeToggle}
+            >
             Toggle Theme ({theme})
-          </button>
-        </div>
-        
-        <nav style={{ margin: '20px 0' }}>
+            </button>
           <button 
             className={`button ${activeTab === 'counter' ? 'active' : ''}`}
             onClick={() => setActiveTab('counter')}
