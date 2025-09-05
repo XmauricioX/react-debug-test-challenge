@@ -1,24 +1,26 @@
 import React, { useState, useEffect } from 'react'
 import axios from 'axios'
-import useLocalStorage from '../hooks/useLocalStorage'
 
 function UserList() {
-  const [users, setUsers] = useState([])
+  const [users, setUsers] = useState(() => JSON.parse(localStorage.getItem('users')) || [])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
   const [searchTerm, setSearchTerm] = useState('')
 
   useEffect(() => {
-    fetchUsers()
-  }, [searchTerm])
+    if (!localStorage.getItem('users')) {
+      fetchUsers()
+    }
+  }, [])
 
   const fetchUsers = async () => {
     setLoading(true)
     setError(null)
-    
     try {
       const response = await axios.get('https://jsonplaceholder.typicode.com/users')
-      setUsers(response.data)
+      setUsers(response.data) 
+      localStorage.setItem('users', JSON.stringify(response.data)) 
+      localStorage.setItem('totalUsers', JSON.stringify(response.data.length))
     } catch (err) {
       setError('Failed to fetch users')
     } finally {
@@ -26,16 +28,17 @@ function UserList() {
     }
   }
 
+  const totalUsers = parseInt(localStorage.getItem('usersTotal'), 10) || users.length
+
   const filteredUsers = users.filter(user => 
     user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
     user.email.toLowerCase().includes(searchTerm.toLowerCase())
   )
 
   const deleteUser = (userId) => {
-    const userIndex = users.findIndex(user => user.id === userId)
-    const newUsers = [...users]
-    newUsers.splice(userIndex, 1)
-    setUsers(newUsers)
+    const newUsers = users.filter(user => user.id !== userId)
+    setUsers(newUsers) 
+    localStorage.setItem('users', JSON.stringify(newUsers)) 
   }
 
   const handleSearch = (e) => {
@@ -74,7 +77,7 @@ function UserList() {
           Refresh Users
         </button>
         <span style={{ marginLeft: '10px' }}>
-          Showing {filteredUsers.length} of {users.length} users
+          Showing {filteredUsers.length} of {totalUsers} users
         </span>
       </div>
 
